@@ -1,0 +1,4 @@
+#!/usr/bin/env sh
+
+# Run unit tests before pushing
+bun run test

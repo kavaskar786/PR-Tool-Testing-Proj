@@ -1,0 +1,4 @@
+#!/usr/bin/env sh
+
+# Run lint-staged for linting and formatting with autofix
+bunx lint-staged
