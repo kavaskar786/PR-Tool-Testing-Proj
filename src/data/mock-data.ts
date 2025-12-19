@@ -211,3 +211,73 @@ export const mockEdges: Edge[] = [
   { id: "e-fn5-pr1", source: "FN-005", target: "PR-001" },
   { id: "e-fn3-pr2", source: "FN-003", target: "PR-002" },
 ];
+
+// Get nodes and edges filtered for a specific PR
+export function getNodesAndEdgesForPR(prId: string): {
+  nodes: Node[];
+  edges: Edge[];
+} {
+  // Get the PR node
+  const prNode = mockNodes.find((n) => n.id === prId);
+  if (!prNode) return { nodes: [], edges: [] };
+
+  // Find edges pointing TO this PR (Functions → PR)
+  const fnToPrEdges = mockEdges.filter((e) => e.target === prId);
+  const functionIds = fnToPrEdges.map((e) => e.source);
+
+  // Get function nodes
+  const functionNodes = mockNodes.filter((n) => functionIds.includes(n.id));
+
+  // Find edges pointing TO these functions (Files → Functions)
+  const fileToFnEdges = mockEdges.filter((e) => functionIds.includes(e.target));
+  const fileIds = [...new Set(fileToFnEdges.map((e) => e.source))];
+
+  // Get file nodes
+  const fileNodes = mockNodes.filter((n) => fileIds.includes(n.id));
+
+  // Find edges pointing TO these files (Requirements → Files)
+  const reqToFileEdges = mockEdges.filter((e) => fileIds.includes(e.target));
+  const reqIds = [...new Set(reqToFileEdges.map((e) => e.source))];
+
+  // Get requirement nodes
+  const reqNodes = mockNodes.filter((n) => reqIds.includes(n.id));
+
+  // Combine all nodes with adjusted positions for single PR view
+  const nodes: Node[] = [];
+
+  // Add requirements
+  reqNodes.forEach((node, i) => {
+    nodes.push({
+      ...node,
+      position: { x: 0, y: i * 120 },
+    });
+  });
+
+  // Add files
+  fileNodes.forEach((node, i) => {
+    nodes.push({
+      ...node,
+      position: { x: 350, y: i * 100 },
+    });
+  });
+
+  // Add functions
+  functionNodes.forEach((node, i) => {
+    nodes.push({
+      ...node,
+      position: { x: 700, y: i * 90 },
+    });
+  });
+
+  // Add PR (centered vertically)
+  const centerY = Math.max(0, (functionNodes.length - 1) * 45);
+  nodes.push({
+    ...prNode,
+    position: { x: 1000, y: centerY },
+  });
+
+  // Combine all edges
+  const edges = [...reqToFileEdges, ...fileToFnEdges, ...fnToPrEdges];
+
+  return { nodes, edges };
+}
